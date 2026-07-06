@@ -5,6 +5,11 @@ RUN npm ci
 
 FROM node:20-alpine AS builder
 WORKDIR /app
+# NEXT_PUBLIC_* precisa estar no ambiente durante `next build` (inlined no bundle
+# do cliente). Default vazio: fetches relativos (mesma origem) — passe uma URL
+# absoluta via --build-arg quando a UI e o core não compartilharem host/proxy.
+ARG NEXT_PUBLIC_API_URL=""
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 COPY --from=deps /app/node_modules ./node_modules
 COPY frontend/ .
 RUN npm run build

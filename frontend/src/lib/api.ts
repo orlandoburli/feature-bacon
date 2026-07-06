@@ -1,4 +1,7 @@
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+// `??` (não `||`) para permitir NEXT_PUBLIC_API_URL="" em build-time — nesse caso
+// os fetches usam caminho relativo (mesma origem), útil quando a UI é servida
+// atrás do mesmo host/proxy que expõe a API do core (ex.: Ingress same-origin).
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080';
 
 async function fetchAPI<T>(path: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
