@@ -32,7 +32,7 @@ export default function FlagDetailPage({ params }: { params: Promise<{ key: stri
     },
   });
 
-  const flag = data?.flag;
+  const flag = data;
 
   if (isLoading) {
     return (

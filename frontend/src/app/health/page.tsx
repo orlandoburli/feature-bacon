@@ -20,7 +20,10 @@ export default function HealthPage() {
     refetchInterval: 10_000,
   });
 
-  const overall = data?.status ?? 'unknown';
+  // GET /readyz responde status "ready"/"not_ready" (backend/internal/api/handlers/health.go),
+  // não os valores "ok"/"degraded"/"error" de statusConfig (esses são por-módulo, ModuleHealth.Status).
+  const overall =
+    data?.status === 'ready' ? 'ok' : data?.status === 'not_ready' ? 'error' : 'unknown';
   const config = statusConfig[overall as keyof typeof statusConfig] ?? statusConfig.error;
   const StatusIcon = config.icon;
   const modules = data?.modules ?? {};
@@ -60,7 +63,6 @@ export default function HealthPage() {
         <>
           <div className={clsx('mb-8 flex items-center gap-4 rounded-xl border p-6', config.bg,
             overall === 'ok' ? 'border-emerald-200 dark:border-emerald-800' :
-            overall === 'degraded' ? 'border-amber-200 dark:border-amber-800' :
             'border-red-200 dark:border-red-800'
           )}>
             <StatusIcon className={clsx('h-10 w-10', config.color)} />

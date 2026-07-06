@@ -33,7 +33,7 @@ export default function FlagsPage() {
     },
   });
 
-  const flags = data?.flags ?? [];
+  const flags = data?.data ?? [];
   const pagination = data?.pagination;
 
   return (

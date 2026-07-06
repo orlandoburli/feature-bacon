@@ -54,8 +54,10 @@ export default function DashboardPage() {
   const counts: Record<string, string | number> = {
     flags: flags.data?.pagination?.total ?? '—',
     experiments: experiments.data?.pagination?.total ?? '—',
-    apiKeys: apiKeys.data?.apiKeys?.filter((k) => !k.revokedAt).length ?? '—',
-    health: health.data?.status === 'ok' ? 'Healthy' : health.data?.status ?? '—',
+    apiKeys: apiKeys.data?.data?.filter((k) => !k.revokedAt).length ?? '—',
+    // GET /readyz responde status "ready"/"not_ready" (backend/internal/api/handlers/health.go),
+    // nunca "ok" — checar contra o valor real.
+    health: health.data?.status === 'ready' ? 'Healthy' : health.data?.status ?? '—',
   };
 
   const isLoading = flags.isLoading || experiments.isLoading || apiKeys.isLoading || health.isLoading;
