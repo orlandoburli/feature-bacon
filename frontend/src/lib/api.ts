@@ -66,30 +66,43 @@ export interface PaginatedResponse {
   pagination: { page: number; perPage: number; total: number; totalPages: number };
 }
 
+// Os handlers do core (backend/internal/api/handlers/*.go) respondem listagens como
+// {"data": [...], "pagination": {...}} e get/create/update como o objeto puro, sem
+// wrapper (`json.NewEncoder(w).Encode(resp)` direto — nunca {flag: resp}). Os tipos
+// abaixo refletem isso; não inventar wrappers que a API nunca teve.
+export interface APIKeyCreateResult {
+  id: string;
+  rawKey: string;
+  prefix: string;
+  scope: string;
+  name: string;
+  createdAt?: string;
+}
+
 export const flagsAPI = {
   list: (page = 1) =>
-    fetchAPI<{ flags: Flag[] } & PaginatedResponse>(`/api/v1/flags?page=${page}`),
-  get: (key: string) => fetchAPI<{ flag: Flag }>(`/api/v1/flags/${key}`),
+    fetchAPI<{ data: Flag[] } & PaginatedResponse>(`/api/v1/flags?page=${page}`),
+  get: (key: string) => fetchAPI<Flag>(`/api/v1/flags/${key}`),
   create: (flag: Partial<Flag>) =>
-    fetchAPI<{ flag: Flag }>('/api/v1/flags', { method: 'POST', body: JSON.stringify(flag) }),
+    fetchAPI<Flag>('/api/v1/flags', { method: 'POST', body: JSON.stringify(flag) }),
   update: (key: string, flag: Partial<Flag>) =>
-    fetchAPI<{ flag: Flag }>(`/api/v1/flags/${key}`, { method: 'PUT', body: JSON.stringify(flag) }),
+    fetchAPI<Flag>(`/api/v1/flags/${key}`, { method: 'PUT', body: JSON.stringify(flag) }),
   delete: (key: string) => fetchAPI<void>(`/api/v1/flags/${key}`, { method: 'DELETE' }),
 };
 
 export const experimentsAPI = {
   list: (page = 1) =>
-    fetchAPI<{ experiments: Experiment[] } & PaginatedResponse>(
+    fetchAPI<{ data: Experiment[] } & PaginatedResponse>(
       `/api/v1/experiments?page=${page}`
     ),
-  get: (key: string) => fetchAPI<{ experiment: Experiment }>(`/api/v1/experiments/${key}`),
+  get: (key: string) => fetchAPI<Experiment>(`/api/v1/experiments/${key}`),
   create: (exp: Partial<Experiment>) =>
-    fetchAPI<{ experiment: Experiment }>('/api/v1/experiments', {
+    fetchAPI<Experiment>('/api/v1/experiments', {
       method: 'POST',
       body: JSON.stringify(exp),
     }),
   update: (key: string, exp: Partial<Experiment>) =>
-    fetchAPI<{ experiment: Experiment }>(`/api/v1/experiments/${key}`, {
+    fetchAPI<Experiment>(`/api/v1/experiments/${key}`, {
       method: 'PUT',
       body: JSON.stringify(exp),
     }),
@@ -103,9 +116,9 @@ export const experimentsAPI = {
 
 export const apiKeysAPI = {
   list: (page = 1) =>
-    fetchAPI<{ apiKeys: APIKey[] } & PaginatedResponse>(`/api/v1/api-keys?page=${page}`),
+    fetchAPI<{ data: APIKey[] } & PaginatedResponse>(`/api/v1/api-keys?page=${page}`),
   create: (data: { name: string; scope: string }) =>
-    fetchAPI<{ rawKey: string; apiKey: APIKey }>('/api/v1/api-keys', {
+    fetchAPI<APIKeyCreateResult>('/api/v1/api-keys', {
       method: 'POST',
       body: JSON.stringify(data),
     }),

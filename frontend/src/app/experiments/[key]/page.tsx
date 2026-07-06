@@ -31,7 +31,7 @@ export default function ExperimentDetailPage({ params }: { params: Promise<{ key
   const pauseMutation = useMutation({ mutationFn: () => experimentsAPI.pause(key), onSuccess: invalidate });
   const completeMutation = useMutation({ mutationFn: () => experimentsAPI.complete(key), onSuccess: invalidate });
 
-  const experiment = data?.experiment;
+  const experiment = data;
 
   if (isLoading) {
     return (

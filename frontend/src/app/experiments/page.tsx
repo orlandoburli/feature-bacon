@@ -39,7 +39,7 @@ export default function ExperimentsPage() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['experiments'] }),
   });
 
-  const experiments = data?.experiments ?? [];
+  const experiments = data?.data ?? [];
   const pagination = data?.pagination;
 
   return (

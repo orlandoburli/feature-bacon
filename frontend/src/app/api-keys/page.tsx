@@ -32,7 +32,7 @@ export default function ApiKeysPage() {
     },
   });
 
-  const apiKeys = data?.apiKeys ?? [];
+  const apiKeys = data?.data ?? [];
   const pagination = data?.pagination;
 
   return (
